@@ -215,8 +215,8 @@ a {
     top: 1rem;
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
-    max-width: var(--container-width);
+    width: 92%;
+    max-width: 1260px;
     z-index: 100;
 
     background: var(--bg-nav);
@@ -225,19 +225,21 @@ a {
     border: 1px solid var(--color-glass-border);
     border-radius: var(--border-radius-pill);
     box-shadow: var(--shadow-glass);
-    padding: 0.5rem 1.5rem;
+    padding: 0.5rem 1.25rem;
 }
 
 .nav-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
 }
 
 .nav-logo {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    flex-shrink: 0;
 }
 
 .logo-icon {
@@ -250,19 +252,24 @@ a {
     font-weight: 700;
     font-size: 1.25rem;
     letter-spacing: -0.5px;
+    white-space: nowrap;
 }
 
 .nav-menu {
     display: flex;
-    gap: 1.5rem;
+    align-items: center;
+    gap: 0.35rem;
     list-style: none;
 }
 
 .nav-link {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--color-text-muted);
-    padding: 0.5rem 0.75rem;
+    padding: 0.5rem 0.65rem;
     border-radius: var(--border-radius-pill);
     transition: all 0.2s ease;
 }
@@ -281,6 +288,7 @@ a {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    flex-shrink: 0;
 }
 
 .theme-toggle {
@@ -1273,10 +1281,11 @@ section {
 /* ==========================================
    RESPONSIVE DESIGN
    ========================================== */
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
     .nav-menu {
         display: flex;
         flex-direction: column;
+        align-items: stretch;
         position: absolute;
         top: 100%;
         left: 0;
@@ -1331,6 +1340,9 @@ section {
     .mobile-menu-toggle.active span:nth-child(3) {
         transform: translateY(-6px) rotate(-45deg);
     }
+}
+
+@media (max-width: 1024px) {
 
     .hero-content {
         grid-template-columns: 1fr;
