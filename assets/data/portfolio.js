@@ -1,6 +1,13 @@
 const portfolioData = {
   "github_projects": [
     {
+      "title": "LoomCode",
+      "description": "A self-hosted, web IDE",
+      "categories": "utilities",
+      "language": "HTML",
+      "url": "https://dipta-roy.github.io/loomcode/"
+    },
+    {
       "title": "PlanIFlow",
       "description": "Advanced project planning and workflow management tool",
       "categories": "utilities",
