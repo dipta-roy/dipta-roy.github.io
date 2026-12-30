@@ -1,18 +1,33 @@
 // ==========================================
-// TIME-BASED THEME SCHEDULING
+// THEME MANAGEMENT (USER PREFERENCE + TIME-BASED DEFAULT)
 // ==========================================
-function applyTimeBasedTheme() {
-    const currentHour = new Date().getHours();
-    // 6 AM (6) to 6 PM (18) is Light Mode
-    if (currentHour >= 6 && currentHour < 18) {
-        document.documentElement.setAttribute('data-theme', 'light');
-    } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        const icon = themeToggle.querySelector('i');
+        if (icon) {
+            icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+        themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
     }
 }
 
+function applyInitialTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light' || savedTheme === 'dark') {
+        setTheme(savedTheme);
+        return;
+    }
+    const currentHour = new Date().getHours();
+    // 6 AM (6) to 6 PM (18) is Light Mode
+    setTheme(currentHour >= 6 && currentHour < 18 ? 'light' : 'dark');
+}
+
 // Apply theme immediately on load
-applyTimeBasedTheme();
+applyInitialTheme();
 
 // ==========================================
 // NAVIGATION SCROLL EFFECTS
@@ -22,33 +37,23 @@ const navLinks = document.querySelectorAll('.nav-link');
 const mobileMenuToggle = document.getElementById('mobileMenuToggle');
 const navMenu = document.getElementById('navMenu');
 
-// Navbar scroll effect
-let lastScroll = 0;
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-
-    if (currentScroll > 100) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-
-    lastScroll = currentScroll;
-});
-
 // ==========================================
 // MOBILE MENU TOGGLE
 // ==========================================
+function setMobileMenuOpen(isOpen) {
+    navMenu.classList.toggle('active', isOpen);
+    mobileMenuToggle.classList.toggle('active', isOpen);
+    mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+}
+
 mobileMenuToggle.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
-    mobileMenuToggle.classList.toggle('active');
+    setMobileMenuOpen(!navMenu.classList.contains('active'));
 });
 
 // Close mobile menu when clicking outside
 document.addEventListener('click', (e) => {
     if (!navMenu.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
-        navMenu.classList.remove('active');
-        mobileMenuToggle.classList.remove('active');
+        setMobileMenuOpen(false);
     }
 });
 
@@ -66,21 +71,26 @@ scrollLinks.forEach(link => {
             const offsetTop = targetSection.offsetTop - 80;
             window.scrollTo({
                 top: offsetTop,
-                behavior: 'smooth'
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
             });
 
             // Close mobile menu after clicking
-            navMenu.classList.remove('active');
-            mobileMenuToggle.classList.remove('active');
+            setMobileMenuOpen(false);
         }
     });
 });
 
-// Update active nav link on scroll
+// Update navbar state & active nav link on scroll (throttled via rAF)
 const sections = document.querySelectorAll('section[id]');
 
 function updateActiveLink() {
     const scrollY = window.pageYOffset;
+
+    if (scrollY > 100) {
+        navbar.classList.add('scrolled');
+    } else {
+        navbar.classList.remove('scrolled');
+    }
 
     sections.forEach(section => {
         const sectionHeight = section.offsetHeight;
@@ -97,7 +107,16 @@ function updateActiveLink() {
     });
 }
 
-window.addEventListener('scroll', updateActiveLink);
+let scrollTicking = false;
+window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+        requestAnimationFrame(() => {
+            updateActiveLink();
+            scrollTicking = false;
+        });
+        scrollTicking = true;
+    }
+}, { passive: true });
 
 // ==========================================
 // INTERSECTION OBSERVER FOR ANIMATIONS
@@ -112,21 +131,27 @@ const observer = new IntersectionObserver((entries) => {
         if (entry.isIntersecting) {
             entry.target.style.opacity = '1';
             entry.target.style.transform = 'translateY(0)';
+            observer.unobserve(entry.target);
         }
     });
 }, observerOptions);
 
-// Observe all timeline items and cards
-const animatedElements = document.querySelectorAll(
-    '.timeline-item, .skill-category, .github-card, .download-card, .cert-card, .publication-item, .contact-card'
-);
+function observeAnimatedElements(root = document) {
+    if (prefersReducedMotion) return;
+    const elements = root.querySelectorAll(
+        '.timeline-item, .skill-category, .github-card, .download-card, .cert-card, .publication-item, .contact-card'
+    );
+    elements.forEach(el => {
+        if (el.dataset.observed === 'true') return;
+        el.dataset.observed = 'true';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+        observer.observe(el);
+    });
+}
 
-animatedElements.forEach(el => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(30px)';
-    el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
-    observer.observe(el);
-});
+observeAnimatedElements();
 
 // ==========================================
 // SKILL PROGRESS BAR ANIMATION
@@ -150,38 +175,20 @@ skillBars.forEach(bar => {
 });
 
 // ==========================================
-// PARALLAX EFFECT FOR ORBS
-// ==========================================
-const orbs = document.querySelectorAll('.gradient-orb');
-
-window.addEventListener('mousemove', (e) => {
-    const mouseX = e.clientX / window.innerWidth;
-    const mouseY = e.clientY / window.innerHeight;
-
-    orbs.forEach((orb, index) => {
-        const speed = (index + 1) * 20;
-        const x = (mouseX - 0.5) * speed;
-        const y = (mouseY - 0.5) * speed;
-
-        orb.style.transform = `translate(${x}px, ${y}px)`;
-    });
-});
-
-// ==========================================
 // DYNAMIC STATISTICS COUNTER
 // ==========================================
-function animateCounter(element, target, duration = 2000) {
-    const start = 0;
+function animateCounter(element, target, hasPlus, duration = 2000) {
+    const suffix = hasPlus ? '+' : '';
     const increment = target / (duration / 16);
-    let current = start;
+    let current = 0;
 
     const timer = setInterval(() => {
         current += increment;
         if (current >= target) {
-            element.textContent = target + '+';
+            element.textContent = target + suffix;
             clearInterval(timer);
         } else {
-            element.textContent = Math.floor(current) + '+';
+            element.textContent = Math.floor(current) + suffix;
         }
     }, 16);
 }
@@ -192,10 +199,11 @@ const statsObserver = new IntersectionObserver((entries) => {
         if (entry.isIntersecting) {
             const statValues = document.querySelectorAll('.stat-value');
             statValues.forEach(stat => {
-                const text = stat.textContent;
-                const number = parseInt(text);
-                if (!isNaN(number)) {
-                    animateCounter(stat, number, 1500);
+                const text = stat.textContent.trim();
+                const hasPlus = text.endsWith('+');
+                const number = parseInt(text, 10);
+                if (!isNaN(number) && !prefersReducedMotion) {
+                    animateCounter(stat, number, hasPlus, 1500);
                 }
             });
             statsObserver.unobserve(entry.target);
@@ -212,7 +220,7 @@ if (heroStats) {
 // TYPING EFFECT FOR HERO SUBTITLE
 // ==========================================
 const heroSubtitle = document.querySelector('.hero-subtitle');
-if (heroSubtitle) {
+if (heroSubtitle && !prefersReducedMotion) {
     const text = heroSubtitle.textContent;
     const titles = [
         'Product Security Specialist',
@@ -349,25 +357,25 @@ function createConfetti(color) {
 // ==========================================
 // PAGE LOAD ANIMATION
 // ==========================================
-window.addEventListener('load', () => {
+function dismissPreloader() {
     const preloader = document.getElementById('preloader');
-    if (preloader) {
+    if (preloader && !preloader.classList.contains('fade-out')) {
         preloader.classList.add('fade-out');
         setTimeout(() => {
             preloader.remove();
         }, 500);
     }
-});
+}
 
-
+window.addEventListener('load', dismissPreloader);
+setTimeout(dismissPreloader, 3000);
 
 // ==========================================
 // ACCESSIBILITY: KEYBOARD NAVIGATION
 // ==========================================
 document.addEventListener('keydown', (e) => {
-    // Skip to main content with Enter key on logo
-    if (e.key === 'Enter' && document.activeElement.classList.contains('nav-logo')) {
-        document.querySelector('main').focus();
+    if (e.key === 'Enter' && document.activeElement?.classList.contains('nav-logo')) {
+        document.querySelector('main')?.focus();
     }
 });
 
@@ -386,6 +394,16 @@ document.addEventListener('mousedown', () => {
 // ==========================================
 // DYNAMIC DATA LOADING
 // ==========================================
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[ch]));
+}
+
 function loadPortfolioData() {
     try {
         if (typeof portfolioData === 'undefined') {
@@ -395,7 +413,8 @@ function loadPortfolioData() {
         renderGithubProjects(portfolioData.github_projects);
         renderSoftwareDownloads(portfolioData.software_downloads);
 
-        // Initialize interactive elements after rendering
+        // Initialize interactive elements and scroll animations after rendering
+        observeAnimatedElements();
         initDynamicInteractions();
     } catch (error) {
         console.error('Error loading portfolio data:', error);
@@ -407,15 +426,15 @@ function renderGithubProjects(projects) {
     if (!container) return;
 
     container.innerHTML = projects.map(project => `
-        <a href="${project.url}" target="_blank" rel="noopener noreferrer" class="github-card" data-category="${project.categories}">
+        <a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer" class="github-card" data-category="${escapeHtml(project.categories)}">
             <div class="github-card-header">
                 <i class="fab fa-github github-icon"></i>
                 <span class="github-stars">⭐</span>
             </div>
-            <h3>${project.title}</h3>
-            <p>${project.description}</p>
+            <h3>${escapeHtml(project.title)}</h3>
+            <p>${escapeHtml(project.description)}</p>
             <div class="github-footer">
-                <span class="github-language">${project.language}</span>
+                <span class="github-language">${escapeHtml(project.language)}</span>
                 <span class="github-link">View on GitHub →</span>
             </div>
         </a>
@@ -427,30 +446,31 @@ function renderSoftwareDownloads(downloads) {
     if (!container) return;
 
     container.innerHTML = downloads.map(dl => {
-        let checksumHtml = dl.checksum
-            ? `<div class="checksum-value" title="Click to copy SHA-256 hash">SHA-256: <code>${dl.checksum}</code></div>`
+        const checksumHtml = dl.checksum
+            ? `<div class="checksum-value" role="button" tabindex="0" title="Click to copy SHA-256 hash">SHA-256: <code>${escapeHtml(dl.checksum)}</code></div>`
             : '';
 
-        let vtHtml = dl.vtLink
-            ? `<a href="${dl.vtLink}" class="vt-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-shield-alt"></i> VirusTotal</a>`
+        const vtHtml = dl.vtLink
+            ? `<a href="${escapeHtml(dl.vtLink)}" class="vt-link" target="_blank" rel="noopener noreferrer"><i class="fas fa-shield-alt"></i> VirusTotal</a>`
             : '';
 
-        let actionsHtml = dl.vtLink
-            ? `<div class="footer-actions">${vtHtml}<a href="${dl.downloadUrl}" class="download-link">Download Now →</a></div>`
-            : `<span class="download-link">Download Now →</span>`; // Fallback for certs without VT link
+        const downloadAction = `<a href="${escapeHtml(dl.downloadUrl)}" class="download-link">Download Now →</a>`;
+        const actionsHtml = dl.vtLink
+            ? `<div class="footer-actions">${vtHtml}${downloadAction}</div>`
+            : downloadAction;
 
         return `
-        <div class="${!dl.checksum ? 'download-card' : 'download-card'}">
+        <div class="download-card">
             <div class="download-card-header">
-                <i class="${dl.icon} download-icon"></i>
-                <span class="version-badge">${dl.version}</span>
+                <i class="${escapeHtml(dl.icon)} download-icon"></i>
+                <span class="version-badge">${escapeHtml(dl.version)}</span>
             </div>
-            <h3>${dl.title}</h3>
-            <p>${dl.description}</p>
+            <h3>${escapeHtml(dl.title)}</h3>
+            <p>${escapeHtml(dl.description)}</p>
             ${checksumHtml}
             <div class="download-footer">
-                <span class="file-type">${dl.fileType}</span>
-                ${dl.vtLink ? actionsHtml : `<a href="${dl.downloadUrl}" class="download-link">Download Now →</a>`}
+                <span class="file-type">${escapeHtml(dl.fileType)}</span>
+                ${actionsHtml}
             </div>
         </div>
         `;
@@ -499,10 +519,10 @@ function initDynamicInteractions() {
         });
     });
 
-    // 2. CLICK TO COPY CHECKSUM
+    // 2. CLICK / KEYBOARD TO COPY CHECKSUM
     const checksumElements = document.querySelectorAll('.checksum-value');
     checksumElements.forEach(element => {
-        element.addEventListener('click', () => {
+        const copyChecksum = () => {
             const codeElement = element.querySelector('code');
             if (codeElement) {
                 const hashText = codeElement.textContent.trim();
@@ -518,6 +538,14 @@ function initDynamicInteractions() {
                 }).catch(err => {
                     console.error('Failed to copy: ', err);
                 });
+            }
+        };
+
+        element.addEventListener('click', copyChecksum);
+        element.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                copyChecksum();
             }
         });
     });
@@ -639,6 +667,7 @@ function initFloatingCompanion() {
 // SCROLL-REACTIVE BACKGROUND ORBS
 // ==========================================
 function initScrollReactiveOrbs() {
+    if (prefersReducedMotion) return;
     const orb1 = document.querySelector('.orb-1');
     const orb2 = document.querySelector('.orb-2');
     const orb3 = document.querySelector('.orb-3');
@@ -651,7 +680,7 @@ function initScrollReactiveOrbs() {
         if (!ticking) {
             requestAnimationFrame(() => {
                 const scrollY = window.scrollY;
-                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
                 const scrollPercent = scrollY / maxScroll; // 0 to 1
 
                 // Each orb moves in different directions and at different speeds
@@ -677,11 +706,23 @@ function initScrollReactiveOrbs() {
             });
             ticking = true;
         }
-    });
+    }, { passive: true });
 }
 
 // Start loading process when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        setTheme(currentTheme);
+        themeToggle.addEventListener('click', () => {
+            const activeTheme = document.documentElement.getAttribute('data-theme');
+            const nextTheme = activeTheme === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('theme', nextTheme);
+            setTheme(nextTheme);
+        });
+    }
+
     loadPortfolioData();
     initFloatingCompanion();
     initScrollReactiveOrbs();

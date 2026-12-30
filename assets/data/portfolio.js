@@ -43,7 +43,7 @@ const portfolioData = {
       "url": "https://github.com/dipta-roy/FaceGallery"
     },
     {
-      "title": "SBOM Suite",
+      "title": "SBOM Parser",
       "description": "Modern desktop GUI tools to easily generate SBOMs from source code and parse SPDX/CycloneDX files into clean CSVs.",
       "categories": "security-tools",
       "language": "Python",
@@ -67,12 +67,12 @@ const portfolioData = {
   "software_downloads": [
     {
       "title": "Secure Vault",
-      "version": "v1.5",
+      "version": "v1.6",
       "description": "Portable version of Secure Vault password manager.",
-      "checksum": "635cd80ed3f5c5e83f8b57b48aba29ea07f21564c77834fc6ae6bd76536a583f",
+      "checksum": "1f57e7d93c073a5c0051c11cf6a7063ef081446d1cbbecc0ff4b19f5d3487d60",
       "fileType": "EXE Executable",
-      "vtLink": "https://www.virustotal.com/gui/file/635cd80ed3f5c5e83f8b57b48aba29ea07f21564c77834fc6ae6bd76536a583f",
-      "downloadUrl": "https://github.com/dipta-roy/SecureVault/releases/download/v1.5/SecureVault.1.5.portable.exe",
+      "vtLink": "https://www.virustotal.com/gui/file/1f57e7d93c073a5c0051c11cf6a7063ef081446d1cbbecc0ff4b19f5d3487d60",
+      "downloadUrl": "https://github.com/dipta-roy/SecureVault/releases/download/v1.6/SecureVault.1.6.Portable.exe",
       "icon": "fas fa-download"
     },
     {
@@ -87,14 +87,15 @@ const portfolioData = {
     },
     {
       "title": "TwinScope",
-      "version": "v1.2.2",
+      "version": "v1.3.0",
       "description": "A cross-platform file and folder comparison tool",
-      "checksum": "6cca348ab20b7c16a931de666e4ce6f8da664d582b160100f3f9b654b603a055",
+      "checksum": "c450d3609afd80d58361806d371795c1fc0bf85ea706708a61bc2adf75ff7f3d",
       "fileType": "MSI Executable",
-      "vtLink": "https://www.virustotal.com/gui/file/6cca348ab20b7c16a931de666e4ce6f8da664d582b160100f3f9b654b603a055",
-      "downloadUrl": "https://github.com/dipta-roy/TwinScope/releases/download/v1.2.2/TwinScope_Setup_1.2.2.msi",
+      "vtLink": "https://www.virustotal.com/gui/file/c450d3609afd80d58361806d371795c1fc0bf85ea706708a61bc2adf75ff7f3d",
+      "downloadUrl": "https://github.com/dipta-roy/TwinScope/releases/download/v1.3.0/TwinScope_Setup_1.3.0.msi",
       "icon": "fas fa-download"
     },
+
     {
       "title": "Code Verifying Certificate",
       "version": "Cert",
@@ -102,7 +103,7 @@ const portfolioData = {
       "checksum": "5CC023BC9CAB96CC7D60AD2B6E503EE47CAADE17FBA9C8DF56FA6EFF7DC643AE",
       "fileType": "ZIP Archive",
       "vtLink": null,
-      "downloadUrl": "https://github.com/dipta-roy/dipta-roy.github.io/blob/main/downloads/Code%20Verifying%20Certificates.zip",
+      "downloadUrl": "downloads/Code%20Verifying%20Certificates.zip",
       "icon": "fas fa-certificate"
     }
   ]
