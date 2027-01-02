@@ -74,12 +74,12 @@ const portfolioData = {
   "software_downloads": [
     {
       "title": "Secure Vault",
-      "version": "v1.6",
+      "version": "v1.7",
       "description": "Portable version of Secure Vault password manager.",
-      "checksum": "1f57e7d93c073a5c0051c11cf6a7063ef081446d1cbbecc0ff4b19f5d3487d60",
-      "fileType": "EXE Executable",
-      "vtLink": "https://www.virustotal.com/gui/file/1f57e7d93c073a5c0051c11cf6a7063ef081446d1cbbecc0ff4b19f5d3487d60",
-      "downloadUrl": "https://github.com/dipta-roy/SecureVault/releases/download/v1.6/SecureVault.1.6.Portable.exe",
+      "checksum": "1d6fe4190da64be399faa0bb064a0c71cc0742d7b8a92fd041d55789f0ea56fa",
+      "fileType": "Zip Archive",
+      "vtLink": "https://www.virustotal.com/gui/file/1d6fe4190da64be399faa0bb064a0c71cc0742d7b8a92fd041d55789f0ea56fa",
+      "downloadUrl": "https://github.com/dipta-roy/SecureVault/releases/download/v1.7/SecureVault-v1.7-windows-portable.zip",
       "icon": "fas fa-download"
     },
     {
